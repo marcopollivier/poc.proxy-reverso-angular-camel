@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # Frontend Angular
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - kong
+
+  # Kong Gateway
+  kong:
+    image: kong:3.4
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/declarative/kong.yml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001
+    volumes:
+      - ./kong:/kong/declarative
+    ports:
+      - "9000:8000"
+      - "9001:8001"
+    depends_on:
+      - backend
+
+  # Backend Apache Camel
+  backend:
+    build: ./backend
+    ports:
+      - "9080:8080"
+    environment:
+      - SERVER_PORT=8080
